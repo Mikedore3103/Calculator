@@ -1,63 +1,491 @@
-body{
+:root {
+    --bg-primary: hsl(0, 0%, 10%);
+    --bg-secondary: hsl(0, 0%, 20%);
+    --bg-tertiary: hsl(0, 0%, 30%);
+    --text-primary: white;
+    --text-secondary: hsl(0, 0%, 70%);
+    --border-color: hsl(0, 0%, 25%);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
     margin: 0;
-    padding: 0;
+    padding: 20px;
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100vh;
-    background-color: hsl(0, 0%, 95%);
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    transition: background 0.3s ease;
 }
 
-#calculator{
-    font-family: Arial, sans-serif;
-    background-color: hsl(0, 0%, 15%);
-    border-radius: 15px;
+.container {
+    width: 100%;
     max-width: 500px;
+}
+
+#calculator {
+    background-color: var(--bg-secondary);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+/* ===== HEADER ===== */
+.calculator-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 25px;
+    background-color: var(--bg-tertiary);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.calculator-header h1 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.header-btn {
+    background-color: transparent;
+    border: 2px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: 1.5rem;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    padding: 0;
+    aspect-ratio: 1;
+}
+
+.header-btn:hover {
+    background-color: var(--bg-primary);
+    border-color: hsl(30, 100%, 50%);
+    transform: scale(1.05);
+}
+
+.header-btn:active {
+    transform: scale(0.95);
+}
+
+/* ===== DISPLAY ===== */
+#display {
+    width: 100%;
+    padding: 30px 25px;
+    font-size: 3.5rem;
+    text-align: right;
+    border: none;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-weight: 500;
+    transition: all 0.3s ease;
+    word-wrap: break-word;
+    word-break: break-all;
+}
+
+#display::placeholder {
+    color: var(--text-secondary);
+}
+
+/* ===== HISTORY POPUP OVERLAY ===== */
+.history-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    animation: fadeIn 0.25s ease;
+}
+
+.history-overlay.active {
+    display: flex;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.history-popup {
+    background-color: var(--bg-secondary);
+    border-radius: 16px;
+    width: 90%;
+    max-width: 420px;
+    max-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    animation: slideUp 0.3s ease;
     overflow: hidden;
 }
 
-#display{
-    width: 100%;
-    padding: 20px;
-    font-size: 5rem;
-    text-align: left;
-    border: none;
-    background-color: hsl(0, 0%, 20%);
-    color: white;
+.history-popup-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 22px;
+    background-color: var(--bg-tertiary);
+    border-bottom: 1px solid var(--border-color);
 }
 
-#keys{
+.history-popup-header h2 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+
+.history-close-btn {
+    background-color: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 1.4rem;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    box-shadow: none;
+}
+
+.history-close-btn:hover {
+    background-color: hsl(0, 70%, 50%);
+    color: white;
+    transform: none;
+}
+
+.history-popup-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 15px 22px;
+    min-height: 100px;
+    max-height: 45vh;
+}
+
+.history-popup-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.history-popup-list::-webkit-scrollbar-track {
+    background: var(--bg-secondary);
+}
+
+.history-popup-list::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 3px;
+}
+
+.history-popup-list::-webkit-scrollbar-thumb:hover {
+    background: var(--text-secondary);
+}
+
+.history-empty {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    text-align: center;
+    padding: 30px 10px;
+}
+
+.history-item {
+    display: grid;
+    grid-template-columns: 2fr 1.5fr 1fr;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background-color: var(--bg-tertiary);
+    margin-bottom: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+}
+
+.history-item:hover {
+    background-color: var(--bg-primary);
+    transform: translateX(3px);
+}
+
+.history-expression {
+    color: var(--text-secondary);
+    word-break: break-word;
+}
+
+.history-result {
+    color: hsl(30, 100%, 50%);
+    font-weight: bold;
+}
+
+.history-time {
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    text-align: right;
+}
+
+.clear-history-btn {
+    width: calc(100% - 44px);
+    margin: 0 22px 18px 22px;
+    padding: 12px;
+    height: auto;
+    aspect-ratio: auto;
+    background-color: hsl(0, 70%, 50%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: none;
+}
+
+.clear-history-btn:hover {
+    background-color: hsl(0, 70%, 60%);
+    transform: none;
+}
+
+/* ===== SPECIAL FUNCTIONS PANEL ===== */
+.special-panel {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 10px;
-    padding: 25px;
+    padding: 12px 25px;
+    background-color: var(--bg-primary);
+    border-bottom: 1px solid var(--border-color);
+    overflow: hidden;
+    max-height: 100px;
+    transition: max-height 0.35s ease, padding 0.35s ease, opacity 0.25s ease;
+    opacity: 1;
 }
-button{
-    width: 100px;
-    height: 100px;
-    border-radius: 50px;
+
+.special-panel.hidden {
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    opacity: 0;
+    border-bottom: none;
+}
+
+.special-fn-btn {
+    width: 100%;
+    aspect-ratio: auto;
+    height: 48px;
+    border-radius: 10px;
     border: none;
-    background-color: hsl(0, 0%, 30%);
+    background-color: hsl(270, 60%, 50%);
     color: white;
-    font-size: 3rem;
+    font-size: 1.4rem;
     font-weight: bold;
     cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
 }
 
-button:hover{
-    background-color: hsl(0, 0%, 40%);
+.special-fn-btn:hover {
+    background-color: hsl(270, 60%, 60%);
+    filter: brightness(1.1);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.4);
 }
 
-button:active{
-    background-color: hsl(0, 0%, 50%);
+.special-fn-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
-.operator-btn{
+/* ===== KEYS GRID ===== */
+#keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    padding: 25px;
+}
+
+button {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 12px;
+    border: none;
+    background-color: var(--bg-tertiary);
+    color: var(--text-primary);
+    font-size: 1.8rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+button:hover {
+    background-color: var(--bg-tertiary);
+    filter: brightness(1.2);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+}
+
+button:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.operator-btn {
     background-color: hsl(30, 100%, 50%);
+    color: white;
+    font-weight: bold;
 }
-.operator-btn:hover{
+
+.operator-btn:hover {
     background-color: hsl(30, 100%, 60%);
 }
-.operator-btn:active{
-    background-color: hsl(30, 100%, 70%);
+
+.operator-btn:active {
+    background-color: hsl(30, 100%, 55%);
+}
+
+.function-btn {
+    background-color: hsl(200, 100%, 50%);
+    color: white;
+    font-size: 1.1rem;
+}
+
+.function-btn:hover {
+    background-color: hsl(200, 100%, 60%);
+}
+
+.function-btn:active {
+    background-color: hsl(200, 100%, 55%);
+}
+
+.function-btn.active {
+    background-color: hsl(270, 60%, 50%);
+    box-shadow: 0 0 12px hsla(270, 60%, 50%, 0.5);
+}
+
+.clear-btn {
+    background-color: hsl(0, 70%, 50%);
+    color: white;
+    grid-column: span 1;
+}
+
+.clear-btn:hover {
+    background-color: hsl(0, 70%, 60%);
+}
+
+.clear-btn:active {
+    background-color: hsl(0, 70%, 55%);
+}
+
+.equals-btn {
+    background-color: hsl(120, 100%, 45%);
+    color: white;
+    grid-column: span 1;
+    grid-row: span 2;
+    aspect-ratio: auto;
+    font-size: 2.5rem;
+}
+
+.equals-btn:hover {
+    background-color: hsl(120, 100%, 55%);
+}
+
+.equals-btn:active {
+    background-color: hsl(120, 100%, 50%);
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+@media (max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+
+    #display {
+        font-size: 2.5rem;
+        padding: 20px 15px;
+    }
+
+    .calculator-header h1 {
+        font-size: 1.2rem;
+    }
+
+    .header-btn {
+        width: 42px;
+        height: 42px;
+        font-size: 1.2rem;
+    }
+
+    #keys {
+        gap: 8px;
+        padding: 15px;
+    }
+
+    button {
+        font-size: 1.3rem;
+    }
+
+    .function-btn {
+        font-size: 0.9rem;
+    }
+
+    .special-panel {
+        gap: 8px;
+        padding: 10px 15px;
+    }
+
+    .special-fn-btn {
+        height: 40px;
+        font-size: 1.2rem;
+    }
+
+    .history-popup {
+        width: 95%;
+    }
+
+    .history-item {
+        font-size: 0.75rem;
+    }
+}
+
+@media (max-width: 400px) {
+    #display {
+        font-size: 2rem;
+        padding: 15px 10px;
+    }
+
+    #keys {
+        gap: 6px;
+        padding: 10px;
+    }
+
+    button {
+        font-size: 1.1rem;
+    }
+
+    .function-btn {
+        font-size: 0.8rem;
+    }
 }
